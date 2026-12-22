@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="vi" data-theme="light" data-view="home">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f3efdf">
+    <meta name="description" content="Website trắc nghiệm Chính trị học Đại cương, học và thi thử offline.">
+    <title>Trắc nghiệm Chính trị học</title>
+    <script>
+        try {
+            const theme = localStorage.getItem("trac-nghiem-chinh-tri-theme");
+            document.documentElement.dataset.theme = theme === "light" || theme === "dark"
+                ? theme
+                : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+            document.querySelector('meta[name="theme-color"]').content =
+                document.documentElement.dataset.theme === "dark" ? "#17251f" : "#f3efdf";
+        } catch (error) {
+            document.documentElement.dataset.theme = "light";
+        }
+    </script>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <script defer src="questions.js"></script>
+    <script defer src="music/audio-data.js"></script>
+    <script defer src="app.js"></script>
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
+    <div class="sakura-rain" aria-hidden="true">
+        <span class="sakura-petal"></span>
+        <span class="sakura-petal"></span>
+        <span class="sakura-petal"></span>
+        <span class="sakura-petal"></span>
+        <span class="sakura-petal"></span>
+        <span class="sakura-petal"></span>
+        <span class="sakura-petal"></span>
+    </div>
+    <header class="site-header">
+        <a class="brand" href="./" aria-label="Trắc nghiệm Chính trị học, trang chủ. Tài khoản: Em yêu của anh">
+            <span class="brand-mark" aria-hidden="true">CT</span>
+            <span class="brand-copy">
+                <span>Trắc nghiệm <strong>Chính trị học</strong></span>
+                <span class="account-label">Dành tặng em yêu</span>
+            </span>
+        </a>
+        <div class="header-actions">
+            <div class="music-controls">
+                <button class="music-toggle" type="button" data-music-track="totoro" aria-label="Bật nhạc Totoro" aria-pressed="false">
+                    <span data-music-icon aria-hidden="true">♫</span>
+                    <span>Totoro</span>
+                </button>
+                <button class="music-toggle" type="button" data-music-track="kiki" aria-label="Bật nhạc Kiki" aria-pressed="false">
+                    <span data-music-icon aria-hidden="true">♫</span>
+                    <span>Kiki</span>
+                </button>
+                <span id="music-status" class="music-status" role="status" aria-live="polite">Nhạc đang tắt</span>
+                <label class="sr-only" for="music-volume">Âm lượng nhạc nền</label>
+                <input id="music-volume" class="music-volume" type="range" min="0" max="1" step="0.05" value="0.35">
+                <audio id="background-audio" loop preload="none"></audio>
+            </div>
+            <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Chuyển sang giao diện tối" aria-pressed="false">
+                <span id="theme-icon" aria-hidden="true">◐</span>
+                <span id="theme-label">Giao diện tối</span>
+            </button>
+        </div>
+    </header>
+
+    <main id="main-content" class="page-shell">
+        <section class="hero" aria-labelledby="page-title">
+            <p class="eyebrow"><span id="hero-question-total">0</span> CÂU HỎI <span aria-hidden="true">·</span> HỌC OFFLINE</p>
+            <h1 id="page-title" tabindex="-1">Ôn tập Chính trị học<br><span>theo cách của bạn</span></h1>
+            <p class="hero-copy">Luyện từng câu, làm bài thi thử hoặc ôn lại câu đã sai. Không cần mạng và không cần đăng nhập.</p>
+        </section>
+
+        <p id="app-status" class="app-status" role="status" aria-live="polite"></p>
+
+        <section id="home-view" class="home-grid" aria-label="Chọn chế độ học">
+            <div class="panel setup-panel">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">BẮT ĐẦU ÔN TẬP</p>
+                        <h2>Chọn nội dung</h2>
+                    </div>
+                    <span class="panel-icon" aria-hidden="true">✦</span>
+                </div>
+
+                <form id="setup-form">
+                    <label class="field-label" for="topic-filter">Chủ đề</label>
+                    <select id="topic-filter" name="topic">
+                        <option value="all">Tất cả chủ đề</option>
+                    </select>
+
+                    <div class="field-row">
+                        <div>
+                            <label class="field-label" for="question-count">Số câu</label>
+                            <select id="question-count" name="count">
+                                <option value="50" selected>50 câu</option>
+                                <option value="60">60 câu</option>
+                                <option value="70">70 câu</option>
+                                <option value="80">80 câu</option>
+                                <option value="90">90 câu</option>
+                                <option value="100">100 câu</option>
+                                <option value="110">110 câu</option>
+                                <option value="120">120 câu</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="field-label" for="exam-minutes">Thời gian thi <span class="field-help">(chỉ áp dụng khi thi thử)</span></label>
+                            <select id="exam-minutes" name="minutes">
+                                <option value="15">15 phút</option>
+                                <option value="30" selected>30 phút</option>
+                                <option value="45">45 phút</option>
+                                <option value="60">60 phút</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="check-options">
+                        <label class="check-row">
+                            <input id="shuffle-questions" type="checkbox" checked>
+                            <span>Trộn thứ tự câu hỏi</span>
+                        </label>
+                        <label class="check-row">
+                            <input id="shuffle-options" type="checkbox" checked>
+                            <span>Trộn thứ tự lựa chọn</span>
+                        </label>
+                    </div>
+
+                    <div class="action-stack">
+                        <button class="button button-primary" type="button" data-start="practice">Luyện tập từng câu <span aria-hidden="true">→</span></button>
+                        <button class="button button-secondary" type="button" data-start="exam">Bắt đầu thi thử <span aria-hidden="true">↗</span></button>
+                    </div>
+                    <button class="sr-only" type="submit">Bắt đầu luyện tập</button>
+                </form>
+
+                <button id="resume-draft" class="button button-secondary resume-draft" type="button" hidden>Tiếp tục lượt dở</button>
+                <div class="review-actions">
+                    <button class="text-button" type="button" data-start="wrong" disabled title="Chưa có câu trả lời sai">Ôn câu đã sai <span id="wrong-count" class="count-badge">0</span></button>
+                    <button class="text-button" type="button" data-start="bookmarks" disabled title="Chưa có câu được đánh dấu">Câu đã đánh dấu <span id="bookmark-count" class="count-badge">0</span></button>
+                </div>
+            </div>
+
+            <aside class="panel progress-panel" aria-labelledby="progress-title">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">LƯU TRÊN THIẾT BỊ</p>
+                        <h2 id="progress-title">Tiến độ của bạn <span class="progress-title-total">· <span id="progress-title-total">0</span> câu</span></h2>
+                    </div>
+                    <span class="panel-icon progress-icon" aria-hidden="true">◷</span>
+                </div>
+                <div class="progress-summary">
+                    <p class="stat-number"><span id="answered-count">0</span><small> / <span id="progress-question-total">0</span> câu đã luyện</small></p>
+                    <div class="progress-track" role="progressbar" aria-label="Số câu đã luyện" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+                        <span id="overall-progress"></span>
+                    </div>
+                    <p id="accuracy-label" class="muted-copy">Chưa có kết quả — hãy bắt đầu với vài câu.</p>
+                </div>
+                <div class="topic-progress-section">
+                    <h3>Tiến độ theo chủ đề</h3>
+                    <div id="topic-progress" class="topic-progress-list"></div>
+                </div>
+                <div class="last-result">
+                    <span class="result-mark" aria-hidden="true">✓</span>
+                    <div>
+                        <strong>Kết quả gần nhất</strong>
+                        <p id="last-result-label">Chưa có lượt làm bài</p>
+                    </div>
+                </div>
+                <p class="privacy-note"><span aria-hidden="true">▣</span> Tiến độ chỉ lưu trong trình duyệt này. Không có dữ liệu nào được gửi lên mạng.</p>
+                <div class="progress-tools">
+                    <button id="reset-progress" class="text-button" type="button">Làm lại tiến độ</button>
+                    <button id="export-progress" class="text-button" type="button">Sao lưu JSON</button>
+                    <button id="import-progress" class="text-button" type="button">Khôi phục JSON</button>
+                    <input id="import-file" class="sr-only" type="file" accept="application/json,.json" tabindex="-1">
+                </div>
+            </aside>
+        </section>
+
+        <section id="story-gallery" class="story-gallery" aria-labelledby="gallery-title">
+            <div class="gallery-heading">
+                <div>
+                    <p class="eyebrow">GÓC NGHỈ GIỮA GIỜ</p>
+                    <h2 id="gallery-title">Dạo một vòng qua miền xanh</h2>
+                </div>
+                <p>Thư giãn đôi mắt trước khi tiếp tục hành trình ôn tập.</p>
+            </div>
+            <div class="story-gallery-grid">
+                <figure class="story-card story-card-wide">
+                    <img src="images/story-field.jpg" alt="Cánh đồng cỏ xanh với những người bạn dưới chiếc ô" loading="lazy" decoding="async">
+                    <figcaption>
+                        <span>01 · Cánh đồng</span>
+                        <strong>Một khoảng xanh để thả lỏng</strong>
+                    </figcaption>
+                </figure>
+                <figure class="story-card">
+                    <img src="images/story-family.jpg" alt="Những người bạn quây quần bên chiếc xe mèo trong rừng" loading="lazy" decoding="async">
+                    <figcaption>
+                        <span>02 · Khu rừng</span>
+                        <strong>Chuyến đi qua tán lá</strong>
+                    </figcaption>
+                </figure>
+                <figure class="story-card">
+                    <img src="images/story-flight.jpg" alt="Cô phù thủy trẻ bay trên chổi cùng chú mèo đen qua thị trấn ven biển" loading="lazy" decoding="async">
+                    <figcaption>
+                        <span>03 · Bầu trời</span>
+                        <strong>Bay cao qua phố nhỏ</strong>
+                    </figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section id="quiz-view" class="quiz-view" aria-labelledby="question-text" hidden>
+            <div class="quiz-topbar">
+                <button id="back-home" class="text-button back-button" type="button"><span aria-hidden="true">←</span> Thoát lượt làm bài</button>
+                <div class="quiz-top-meta">
+                    <span id="session-mode" class="mode-chip">Luyện tập</span>
+                    <span id="timer" class="timer" hidden aria-live="off">30:00</span>
+                </div>
+            </div>
+
+            <div class="question-progress">
+                <div class="question-progress-copy">
+                    <span id="question-counter">Câu 1 / 20</span>
+                    <span id="question-topic" class="topic-label"></span>
+                </div>
+                <div class="progress-track" role="progressbar" aria-label="Tiến độ lượt làm bài" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0">
+                    <span id="session-progress"></span>
+                </div>
+            </div>
+
+            <nav id="question-nav" class="question-nav" aria-label="Điều hướng câu hỏi"></nav>
+
+            <div class="question-tools">
+                <div class="font-size-tools" role="group" aria-label="Cỡ chữ câu hỏi">
+                    <button id="font-smaller" class="compact-button" type="button" aria-label="Giảm cỡ chữ đề bài">A−</button>
+                    <button id="font-larger" class="compact-button" type="button" aria-label="Tăng cỡ chữ đề bài">A+</button>
+                </div>
+                <label class="auto-advance-option"><input id="auto-advance" type="checkbox"> Tự chuyển câu</label>
+                <details class="shortcut-hints">
+                    <summary>Phím tắt</summary>
+                    <p><kbd>1–4</kbd>/<kbd>A–D</kbd> chọn đáp án · <kbd>←</kbd>/<kbd>→</kbd> chuyển câu · <kbd>B</kbd> đánh dấu · <kbd>Enter</kbd> câu tiếp</p>
+                </details>
+            </div>
+
+            <article class="question-card">
+                <div class="question-heading">
+                    <span class="question-number" id="question-number">01</span>
+                    <button id="bookmark-button" class="bookmark-button" type="button" aria-pressed="false" aria-label="Đánh dấu câu hỏi để ôn lại">
+                        <span aria-hidden="true">☆</span><span id="bookmark-label">Đánh dấu</span>
+                    </button>
+                </div>
+                <h2 id="question-text" tabindex="-1"></h2>
+                <div id="answer-options" class="answer-options" role="group" aria-labelledby="question-text"></div>
+                <div id="answer-feedback" class="answer-feedback" role="status" aria-live="polite" tabindex="-1" hidden></div>
+                <div class="question-controls">
+                    <button id="previous-question" class="button button-quiet" type="button">← Câu trước</button>
+                    <button id="next-question" class="button button-primary" type="button">Câu tiếp theo →</button>
+                    <button id="finish-exam" class="button button-primary" type="button" hidden>Nộp bài</button>
+                </div>
+            </article>
+        </section>
+
+        <section id="results-view" class="results-view panel" aria-labelledby="results-title" hidden>
+            <p class="eyebrow">TỔNG KẾT LƯỢT LÀM BÀI</p>
+            <h2 id="results-title" tabindex="-1">Kết quả của bạn</h2>
+            <div class="score-card">
+                <strong id="score-value">0 / 0</strong>
+                <span id="score-percent">0%</span>
+                <p id="score-caption"></p>
+                <p id="result-duration" class="result-duration"></p>
+            </div>
+            <section id="result-topic-stats" class="result-topic-stats" aria-labelledby="result-topic-title">
+                <h3 id="result-topic-title">Điểm mạnh và chủ đề cần ôn</h3>
+                <div id="result-topic-list" class="topic-progress-list"></div>
+            </section>
+            <div class="review-toolbar">
+                <label class="field-label" for="review-filter">Lọc câu hỏi</label>
+                <select id="review-filter">
+                    <option value="all">Tất cả câu</option>
+                    <option value="wrong">Câu sai</option>
+                    <option value="correct">Câu đúng</option>
+                    <option value="unanswered">Chưa trả lời</option>
+                    <option value="bookmarked">Đã đánh dấu</option>
+                </select>
+            </div>
+            <div id="review-list" class="review-list"></div>
+            <div class="results-actions">
+                <button id="review-missed" class="button button-primary" type="button">Luyện lại câu chưa đúng</button>
+                <button id="new-same-config" class="button button-secondary" type="button" disabled>Làm đề mới cùng cấu hình</button>
+                <button id="results-home" class="button button-quiet" type="button">Về trang chủ</button>
+            </div>
+        </section>
+
+        <section class="note-panel" aria-label="Ghi chú về bộ câu hỏi">
+            <span class="note-icon" aria-hidden="true">i</span>
+            <div class="note-copy">
+                <p><strong>Về đáp án:</strong> lựa chọn được tô đỏ trong tài liệu gốc được dùng làm đáp án đúng. Câu chữ được giữ theo nguồn; các ghi chú trong đề không thay thế tài liệu học tập chính thức.</p>
+            </div>
+        </section>
+        <aside class="encouragement-card" aria-label="Lời nhắn động viên">
+            <span aria-hidden="true">✦</span>
+            <p class="note-encouragement">CHÚC EM YÊU HOÀN THÀNH TỐT CỬA ẢI LẦN NÀY NHÉ ! ANH TIN EM !</p>
+        </aside>
+    </main>
+
+    <footer class="site-footer">
+        <span>Trắc nghiệm Chính trị học</span>
+        <span>Chạy hoàn toàn offline · <span id="footer-question-count">0</span> câu</span>
+    </footer>
+
+    <dialog id="app-confirmation" class="app-confirmation" aria-labelledby="confirmation-title" aria-describedby="confirmation-message">
+        <div class="confirmation-content">
+            <h2 id="confirmation-title">Xác nhận</h2>
+            <p id="confirmation-message"></p>
+            <div class="confirmation-actions">
+                <button id="confirmation-cancel" class="button button-quiet" type="button">Để sau</button>
+                <button id="confirmation-accept" class="button button-primary" type="button">Xác nhận</button>
+            </div>
+        </div>
+    </dialog>
+</body>
+</html>
